@@ -12,7 +12,7 @@ import {
 export class CreateProductDto {
   @IsString()
   @MinLength(1)
-  title: string;
+  title!: string;
 
   @IsNumber()
   @IsPositive()
@@ -34,18 +34,18 @@ export class CreateProductDto {
 
   @IsString({ each: true })
   @IsArray()
-  sizes: string[];
+  sizes!: string[];
 
   @IsIn(['men', 'woman', 'kid', 'unisex'])
-  gender: string;
+  gender!: string;
 
   @IsString({ each: true })
   @IsArray()
   @IsOptional()
-  tags: string[];
+  tags!: string[];
 
   @IsString({ each: true })
   @IsOptional()
   @IsArray()
-  images: string[];
+  images!: string[];
 }
