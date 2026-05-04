@@ -4,12 +4,15 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from "bcrypt";
 import { User } from './entities/user.entity';
+import { JwtPayload } from './interfaces/jwt-payload.interface';
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User)
-    private readonly userRepository: Repository<User>
+    private readonly userRepository: Repository<User>,
+    private readonly jwtServices: JwtService
   ){}
   async create(createUserDto: CreateUserDto) {
     try {
@@ -20,7 +23,10 @@ export class AuthService {
       });
       await this.userRepository.save(user);
       const {password: _, ...rest} = user;
-      return rest;
+      return {
+      ...rest,
+      token: this.getJwtoken({email: rest.email}),
+    };
     } catch (error) {
       this.handleDBError(error);
     }
@@ -38,7 +44,15 @@ export class AuthService {
     if (!bcrypt.compareSync(password, user.password)) {
       throw new UnauthorizedException("Credentials are not valid (password)")
     }
-    return user
+    return {
+      ...user,
+      token: this.getJwtoken({email: user.email}),
+    };
+  }
+
+  private getJwtoken(payload: JwtPayload){
+    const token = this.jwtServices.sign(payload);
+    return token;
   }
 
   private handleDBError (error:any): never {
