@@ -25,7 +25,7 @@ export class AuthService {
       const {password: _, ...rest} = user;
       return {
       ...rest,
-      token: this.getJwtoken({email: rest.email}),
+      token: this.getJwtoken({id: rest.id}),
     };
     } catch (error) {
       this.handleDBError(error);
@@ -36,7 +36,7 @@ export class AuthService {
     const {password, email} = loginUserDto;
     const user = await this.userRepository.findOne({
       where:{email},
-      select:{email:true, password:true}
+      select:{email:true, password:true, id:true}
     });
     if (!user) {
       throw new UnauthorizedException("Credentials are not valid (email)")
@@ -46,7 +46,7 @@ export class AuthService {
     }
     return {
       ...user,
-      token: this.getJwtoken({email: user.email}),
+      token: this.getJwtoken({id: user.id}),
     };
   }
 
