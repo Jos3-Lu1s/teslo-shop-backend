@@ -2,23 +2,51 @@ import { Injectable } from '@nestjs/common';
 import { ProductsService } from '../products/products.service';
 import { Product } from '../products/entities/product.entity';
 import { initialData } from './data/seed-data';
+import { InjectRepository } from '@nestjs/typeorm';
+import { User } from '../auth/entities/user.entity';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class SeedService {
-  constructor(private readonly producsService: ProductsService) {}
+  constructor(
+    private readonly producsService: ProductsService,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>
+  ) {}
 
   async runSeed() {
-    await this.insertNewProducts();
+    await this.deleteTables();
+    const adminUser = await this.insertNewUsers();
+    await this.insertNewProducts(adminUser);
     return `Seed Executed`;
   }
 
-  private async insertNewProducts() {
-    await this.producsService.deleteAllProduct();
+  private async deleteTables(){
+    await this.producsService.deleteAllProducts()
+    const queryBuilder = this.userRepository.createQueryBuilder();
+    await queryBuilder
+      .delete()
+      .where({})
+      .execute()
+  }
+
+  private async insertNewUsers(){
+    const seedUsers = initialData.users;
+    const users:User[] = [];
+    seedUsers.forEach(user=>{
+      users.push(this.userRepository.create(user))
+    });
+    const dbUsers = await this.userRepository.save(seedUsers);
+    return dbUsers[0];
+  }
+
+  private async insertNewProducts(user:User) {
+    await this.producsService.deleteAllProducts();
     const products = initialData.products;
     
     const insertPromises: Promise<any>[] = [];
     products.forEach((product) => {
-      insertPromises.push(this.producsService.create(product));
+      insertPromises.push(this.producsService.create(product, user));
     });
     
     await Promise.all(insertPromises);

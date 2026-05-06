@@ -50,6 +50,13 @@ export class AuthService {
     };
   }
 
+  async checkAuthStatus(user:User){
+    return {
+      ...user,
+      token: this.getJwtoken({id: user.id}),
+    };
+  }
+
   private getJwtoken(payload: JwtPayload){
     const token = this.jwtServices.sign(payload);
     return token;
