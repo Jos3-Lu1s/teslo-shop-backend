@@ -9,6 +9,7 @@ import {
   ParseUUIDPipe,
   Query,
 } from '@nestjs/common';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ProductsService } from './products.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
@@ -16,6 +17,7 @@ import { PaginationDto } from 'src/common/dtos/pagination.dto';
 import { Auth, GetUser } from 'src/auth/decorators';
 import { ValidRoles } from '../auth/interfaces/valid-roles';
 import { User } from 'src/auth/entities/user.entity';
+import { Product } from './entities/product.entity';
 
 @Controller('products')
 export class ProductsController {
@@ -23,6 +25,11 @@ export class ProductsController {
 
   @Post()
   @Auth()
+  @ApiResponse({
+    status:201,
+    description: "Producto creado",
+    type: Product
+  })
   create(
     @Body() createProductDto: CreateProductDto,
     @GetUser() user:User,
